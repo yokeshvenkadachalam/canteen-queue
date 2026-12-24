@@ -1,8 +1,8 @@
-\# Contributing Guide
+﻿# Contributing Guide
 
 
 
-\## 1. Start from main
+## 1. Start from main
 
 
 
@@ -10,71 +10,72 @@ Update your local main branch before starting new work.
 
 
 
-\- Run `git switch main`
+- Run `git switch main`
 
-\- Run `git pull origin main`
+- Run `git pull origin main`
 
-\- Create a separate branch for your change.
-
-
-
-\## 2. Make changes
+- Create a separate branch for your change.
 
 
 
-\- Work on one backlog item per branch.
-
-\- Keep changes small and focused.
-
-\- Follow the existing project structure.
+## 2. Make changes
 
 
 
-\## 3. Commit changes
+- Work on one backlog item per branch.
+
+- Keep changes small and focused.
+
+- Follow the existing project structure.
 
 
 
-\- Stage your changes using `git add .`
-
-\- Use a clear commit message.
-
-\- Example: `git commit -m "docs: update contribution guide"`
+## 3. Commit changes
 
 
 
-\## 4. Push and create a pull request
+- Stage your changes using `git add .`
+
+- Use a clear commit message.
+
+- Example: `git commit -m "docs: update contribution guide"`
 
 
 
-\- Push your branch to GitHub.
-
-\- Open a pull request targeting `main`.
-
-\- Follow the pull request template.
+## 4. Push and create a pull request
 
 
 
-\## 5. Review and merge
+- Push your branch to GitHub.
+
+- Open a pull request targeting `main`.
+
+- Follow the pull request template.
 
 
 
-\- Review all changed files.
-
-\- Verify the changes.
-
-\- Resolve review comments.
-
-\- Merge through GitHub.
+## 5. Review and merge
 
 
 
-\## 6. Keep main protected
+- Review all changed files.
+
+- Verify the changes.
+
+- Resolve review comments.
+
+- Merge through GitHub.
 
 
 
-\- Do not commit directly to `main`.
+## 6. Keep main protected
 
-\- Do not force-push to `main`.
 
-\- Keep your local `main` updated.
+
+- Do not commit directly to `main`.
+
+- Do not force-push to `main`.
+
+- Keep your local `main` updated.
+
 
