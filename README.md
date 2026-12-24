@@ -9,7 +9,15 @@ _Write this section: how to open the page on your computer (for now, open public
 
 ## How we work
 
-_Write this section: branch names, pull requests, reviews and the rules on main. Link to CONTRIBUTING.md._
+Contributors should create a separate branch for each change instead of committing directly to `main`.
+
+- Use descriptive branch names such as `feature/add-queue`, `fix/tuesday-spelling`, or `docs/update-readme`.
+- Make focused commits with clear messages.
+- Push the branch to GitHub and open a pull request targeting `main`.
+- Review the changes and resolve any open conversations before merging.
+- Merge through the pull request. Direct pushes and force pushes to `main` are restricted.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the detailed workflow.
 
 ## Merge conflict story
 
