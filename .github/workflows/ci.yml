@@ -1,0 +1,40 @@
+# CI for Canteen Queue: lint and test every push to main and every pull request.
+# Task 2 asks you to add two things to this file (search for TODO): dependency caching and a coverage report.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# The job only reads the code, so the token GitHub hands it may only read.
+permissions:
+  contents: read
+
+jobs:
+  test:
+    # This name is what you pick when you make the check required (Settings > Rules > Rulesets).
+    name: Lint and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v7
+
+      - name: Install Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          # TODO (step 4): keep npm's downloads between runs. Add one line here:  cache: npm
+
+      - name: Install exactly what package-lock.json lists
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Test
+        run: npm test
+      # TODO (step 4): change "npm test" above to "npm run coverage", then add a step that runs
+      #   node tools/coverage-summary.mjs lcov.info --min 80
+      # so the coverage table appears on the run's summary page and the run fails below 80% of lines.
