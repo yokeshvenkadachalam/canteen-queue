@@ -9,7 +9,7 @@ export function formatToken(number) {
     throw new RangeError('Token number must be a positive safe integer');
   }
 
-  return `T${String(number).padStart(3, '0')}`;
+  return `T${String(number).padStart(2, '0')}`;
 }
 
 // TODO 2: estimateWait(ahead, averageSeconds) says how long someone will wait, in whole minutes, rounded UP.
