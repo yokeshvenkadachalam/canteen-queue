@@ -14,7 +14,34 @@ if (problems.length) {
   process.exit(1);
 }
 
-const store = memoryStore();
+// With DATABASE_URL the tokens go to Postgres; without it, to memory. A database that is still starting (usual with
+// Docker Compose) gets five tries, two seconds apart.
+async function openStore() {
+  if (!config.databaseUrl) return memoryStore();
+  const { postgresStore } = await import('./store-postgres.mjs');
+  const pg = await postgresStore(config.databaseUrl);
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      await pg.init();
+      return pg;
+    } catch (err) {
+      log('warn', 'the database is not answering yet', { attempt, error: err.message });
+      if (attempt >= 5) {
+        await pg.close().catch(() => {});
+        throw err;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+    }
+  }
+}
+
+let store;
+try {
+  store = await openStore();
+} catch {
+  log('error', 'not starting: cannot reach the database. Check DATABASE_URL and that the database is running.');
+  process.exit(1);
+}
 
 const server = http.createServer(createApp({ store, config, log }));
 server.on('error', (err) => {

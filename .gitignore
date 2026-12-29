@@ -14,3 +14,9 @@ lcov.info
 .DS_Store
 Thumbs.db
 *.log
+
+# Local Docker persistence test evidence
+task3-persistence-proof.json
+
+# Local backup copies
+backup/
