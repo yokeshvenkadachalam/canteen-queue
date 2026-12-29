@@ -1,0 +1,63 @@
+# Roll back: put an earlier image back on staging or production, by hand, from the Actions tab.
+# Actions > Roll back > Run workflow, then pick the environment and type the image tag (for example sha-1a2b3c4).
+# The tags are on your repository's Packages page, and in each Deliver run (the "Build and push the image" job).
+name: Roll back
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Which environment to roll back
+        type: choice
+        options: [production, staging]
+        default: production
+      tag:
+        description: The image tag to run, for example sha-1a2b3c4
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deliver
+  cancel-in-progress: false
+
+jobs:
+  rollback:
+    name: Roll back ${{ inputs.environment }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: ${{ inputs.environment }}
+      url: ${{ vars.APP_URL }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+
+      # Typed text goes through an environment variable and is checked, never pasted into the script itself.
+      - name: Check the tag looks right
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          if ! printf '%s' "$TAG" | grep -Eq '^sha-[0-9a-f]{7}$'; then
+            echo "::error::Use a tag like sha-1a2b3c4 (from the Packages page)."
+            exit 1
+          fi
+
+      - name: Ask Render to run that image
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}:${TAG}"
+          encoded=$(node -e 'process.stdout.write(encodeURIComponent(process.argv[1]))' "$image")
+          curl --fail --silent --show-error --request POST "${HOOK}&imgURL=${encoded}" > /dev/null
+
+      - name: Wait for the old version and check it
+        env:
+          APP_URL: ${{ vars.APP_URL }}
+          TAG: ${{ inputs.tag }}
+        run: node tools/smoke-check.mjs "$APP_URL" --expect-version "${TAG#sha-}" --wait 420
