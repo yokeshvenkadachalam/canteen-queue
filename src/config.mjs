@@ -1,5 +1,5 @@
 // config.mjs: every setting comes from an environment variable, so the same code runs on your laptop, in CI, in a
-// container and on the host. Secrets (the staff key) are set where the app runs, never written in the code.
+// container and on the host. Secrets (the staff key and the database address) are set where the app runs, never written in the code.
 
 const LEVELS = ['debug', 'info', 'warn', 'error'];
 
@@ -13,6 +13,7 @@ export function loadConfig(env = process.env) {
     staffKey: env.STAFF_KEY || '',
     averageSeconds: Number(env.AVG_SERVICE_SECONDS || 90),
     logLevel: String(env.LOG_LEVEL || 'info').trim().toLowerCase(),
+    databaseUrl: String(env.DATABASE_URL || '').trim(),
     forceUnhealthy: env.FORCE_UNHEALTHY === '1',
   };
 }
@@ -29,6 +30,7 @@ export function checkConfig(c) {
   if (!/^[\w.-]{1,64}$/.test(c.version)) problems.push('APP_VERSION may use only letters, digits, dots, dashes and underscores (up to 64)');
   if (c.staffKey && c.staffKey.length < 12) problems.push('STAFF_KEY must be at least 12 characters');
   if (c.production && !c.staffKey) problems.push('STAFF_KEY is not set (needed in production so staff can call tokens)');
+  if (c.databaseUrl && !/^postgres(ql)?:\/\//i.test(c.databaseUrl)) problems.push('DATABASE_URL must start with postgres:// or postgresql://');
   return problems;
 }
 
@@ -42,6 +44,7 @@ export function describeConfig(c) {
     averageSeconds: c.averageSeconds,
     logLevel: c.logLevel,
     staffKey: c.staffKey ? 'set (hidden)' : 'not set: nobody can call the next token',
+    database: c.databaseUrl ? 'set (hidden)' : 'not set: tokens are kept in memory and lost on restart',
     forceUnhealthy: c.forceUnhealthy,
   };
 }
